@@ -335,7 +335,7 @@ where
         } else if arg.starts_with("--") && arg.contains('=') {
             // Handle --flag=value format
             let flag_name = arg.split('=').next().unwrap();
-            if global_flags.contains(&flag_name.to_string()) {
+            if global_flags.iter().any(|f| f == flag_name) {
                 global_args.push(arg.clone());
             } else {
                 cargo_args.push(arg.clone());

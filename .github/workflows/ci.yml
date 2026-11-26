@@ -81,6 +81,7 @@ jobs:
         with:
           path-type: inherit
           msystem: UCRT64
+          install: perl make
       - name: Run build
         run: cargo install --locked --target ${{ matrix.target }} --path .
       - name: Smoke test `ndk-env`
@@ -92,7 +93,11 @@ jobs:
         if: runner.os == 'Windows'
         shell: 'msys2 {0}'
         working-directory: example/openssl
-        run: cargo ndk -t arm64-v8a --platform 28 build
+        # openssl-src needs a Perl that emits Unix-style paths; with
+        # path-type: inherit the runner's Strawberry Perl wins otherwise.
+        run: |
+          export OPENSSL_SRC_PERL="$(cygpath -m /usr/bin/perl)"
+          cargo ndk -t arm64-v8a --platform 28 build
       - name: Run openssl example (Unix)
         if: runner.os != 'Windows'
         working-directory: example/openssl
